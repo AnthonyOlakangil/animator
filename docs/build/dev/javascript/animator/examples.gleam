@@ -93,25 +93,117 @@ fn branch(p: Point, d: Point, level: Int, depth: Int) -> List(Path) {
 }
 ",
   ),
-    #(
-    "season_tree",
+  #(
+    "forest",
     "fn draw(shape_slider: Int) -> List(Path) {
-  grow(Point(0, 450), 270, 170, 0, depth_for(shape_slider), shape_slider)
+  list.flatten([
+    sky(shape_slider),
+    fn stars(season: Int) -> List(Path) {
+  case season < 75 {
+    True -> []
+    False -> [
+      Path(Leaf(Point(-420, -430), 50), 0, 0, 8),
+      Path(Leaf(Point(-250, -350), 50), 0, 0, 6),
+      Path(Leaf(Point(-80, -440), 50), 0, 0, 8),
+      Path(Leaf(Point(90, -380), 50), 0, 0, 6),
+      Path(Leaf(Point(260, -450), 50), 0, 0, 8),
+      Path(Leaf(Point(410, -340), 50), 0, 0, 6),
+      Path(Leaf(Point(-360, -230), 50), 0, 0, 6),
+      Path(Leaf(Point(340, -220), 50), 0, 0, 6),
+    ]
+  }
+}
+  ])
 }
 
-fn grow(p: Point, angle: Int, len: Int, level: Int, depth: Int, season: Int) -> List(Path) {
+fn sky(season: Int) -> List(Path) {
+  [
+    band(-400, season, -10),
+    band(-200, season, -5),
+    band(0, season, 0),
+    band(200, season, 5),
+    band(400, season, 10),
+  ]
+}
+
+fn band(y: Int, season: Int, shade: Int) -> Path {
+  Path(ColorLine(Point(-500, y), Point(500, y), sky_hue(season), sky_light(season) + shade), 0, 0, 200)
+}
+
+fn sky_hue(s: Int) -> Int {
+  case s < 41 {
+    True -> 200
+    False -> {
+      case s < 66 {
+        True -> 200 + { s - 40 } * 185 / 25
+        False -> {
+          case s < 91 {
+            True -> 385 - { s - 65 } * 160 / 25
+            False -> 225
+          }
+        }
+      }
+    }
+  }
+}
+
+fn sky_light(s: Int) -> Int {
+  case s < 41 {
+    True -> 68
+    False -> {
+      case s < 66 {
+        True -> 68 - { s - 40 } * 13 / 25
+        False -> {
+          case s < 91 {
+            True -> 55 - { s - 65 } * 33 / 25
+            False -> 22
+          }
+        }
+      }
+    }
+  }
+}
+
+fn stars(season: Int) -> List(Path) {
+  case season < 80 {
+    True -> []
+    False -> [
+      Path(Leaf(Point(-420, -430), 50), 0, 0, 4),
+      Path(Leaf(Point(-250, -350), 50), 0, 0, 3),
+      Path(Leaf(Point(-80, -440), 50), 0, 0, 4),
+      Path(Leaf(Point(90, -380), 50), 0, 0, 3),
+      Path(Leaf(Point(260, -450), 50), 0, 0, 4),
+      Path(Leaf(Point(410, -340), 50), 0, 0, 3),
+      Path(Leaf(Point(-360, -230), 50), 0, 0, 3),
+      Path(Leaf(Point(340, -220), 50), 0, 0, 3),
+    ]
+  }
+}
+
+fn season_of(slider: Int, lag: Int) -> Int {
+  case slider - lag < 0 {
+    True -> 0
+    False -> slider - lag
+  }
+}
+
+fn tree(x: Int, y: Int, len: Int, season: Int, delay: Int) -> List(Path) {
+  grow(Point(x, y), 270, len, 0, depth_for(season), season, delay)
+}
+
+fn grow(p: Point, angle: Int, len: Int, level: Int, depth: Int, season: Int, delay: Int) -> List(Path) {
   case level == depth {
-    True -> leaf(p, depth, season)
+    True -> leaf(p, len, depth, season, delay)
     False -> {
       let q = Point(p.x + len * cos(angle) / 1000, p.y + len * sin(angle) / 1000)
       let lean = angle + 3 + sin(q.x) * 4 / 1000
       let next = len * 75 / 100
       let color = ColorLine(p, q, branch_hue(season), branch_light(season))
       [
-        Path(color, level * 6, level * 6 + 6, depth - level),
+        Path(color, delay + level * 6, delay + level * 6 + 6, 1 + { depth - level } * len / 130),
         ..list.append(
-          grow(q, lean - 28, next, level + 1, depth, season),
-          grow(q, lean + 28, next, level + 1, depth, season),
+          grow(q, lean - 28, next, level + 1, depth, season, delay),
+          grow(q, lean + 28, next, level + 1, depth, season, delay),
         )
       ]
     }
@@ -120,11 +212,11 @@ fn grow(p: Point, angle: Int, len: Int, level: Int, depth: Int, season: Int) -> 
 
 fn depth_for(season: Int) -> Int {
   case season > 85 {
-    True -> 6
+    True -> 4
     False -> {
       case season > 60 {
-        True -> 7
-        False -> 8
+        True -> 5
+        False -> 6
       }
     }
   }
@@ -149,10 +241,19 @@ fn branch_light(season: Int) -> Int {
   }
 }
 
-fn leaf(p: Point, depth: Int, season: Int) -> List(Path) {
-  case season > 85 {
-    True -> []
-    False -> [Path(Leaf(p, leaf_hue(season)), depth * 6, depth * 6 + 4, leaf_size(season))]
+fn leaf(p: Point, len: Int, depth: Int, season: Int, delay: Int) -> List(Path) {
+  case abs({ p.x * 7 + p.y * 3 } % 100) < leaf_density(season) {
+    True -> [
+      Path(Leaf(p, leaf_hue(season)), delay + depth * 6, delay + depth * 6 + 4, 2 + leaf_size(season) * len / 25),
+    ]
+    False -> []
+  }
+}
+
+fn leaf_density(season: Int) -> Int {
+  case season < 60 {
+    True -> 100
+    False -> 100 - { season - 60 } * 4
   }
 }
 
