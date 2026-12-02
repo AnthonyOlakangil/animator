@@ -98,21 +98,14 @@ fn branch(p: Point, d: Point, level: Int, depth: Int) -> List(Path) {
     "fn draw(shape_slider: Int) -> List(Path) {
   list.flatten([
     sky(shape_slider),
-    fn stars(season: Int) -> List(Path) {
-  case season < 75 {
-    True -> []
-    False -> [
-      Path(Leaf(Point(-420, -430), 50), 0, 0, 8),
-      Path(Leaf(Point(-250, -350), 50), 0, 0, 6),
-      Path(Leaf(Point(-80, -440), 50), 0, 0, 8),
-      Path(Leaf(Point(90, -380), 50), 0, 0, 6),
-      Path(Leaf(Point(260, -450), 50), 0, 0, 8),
-      Path(Leaf(Point(410, -340), 50), 0, 0, 6),
-      Path(Leaf(Point(-360, -230), 50), 0, 0, 6),
-      Path(Leaf(Point(340, -220), 50), 0, 0, 6),
-    ]
-  }
-}
+    stars(shape_slider),
+    tree(-300, 250, 60, season_of(shape_slider, 0), 0),
+    tree(0, 250, 60, season_of(shape_slider, 4), 0),
+    tree(300, 250, 60, season_of(shape_slider, 8), 0),
+    tree(-170, 350, 85, season_of(shape_slider, 2), 20),
+    tree(170, 350, 85, season_of(shape_slider, 25), 20),
+    tree(-260, 450, 130, season_of(shape_slider, 6), 40),
+    tree(260, 450, 130, season_of(shape_slider, 10), 40),
   ])
 }
 
@@ -165,17 +158,17 @@ fn sky_light(s: Int) -> Int {
 }
 
 fn stars(season: Int) -> List(Path) {
-  case season < 80 {
+  case season < 75 {
     True -> []
     False -> [
-      Path(Leaf(Point(-420, -430), 50), 0, 0, 4),
-      Path(Leaf(Point(-250, -350), 50), 0, 0, 3),
-      Path(Leaf(Point(-80, -440), 50), 0, 0, 4),
-      Path(Leaf(Point(90, -380), 50), 0, 0, 3),
-      Path(Leaf(Point(260, -450), 50), 0, 0, 4),
-      Path(Leaf(Point(410, -340), 50), 0, 0, 3),
-      Path(Leaf(Point(-360, -230), 50), 0, 0, 3),
-      Path(Leaf(Point(340, -220), 50), 0, 0, 3),
+      Path(Leaf(Point(-420, -430), 50), 0, 0, 8),
+      Path(Leaf(Point(-250, -350), 50), 0, 0, 6),
+      Path(Leaf(Point(-80, -440), 50), 0, 0, 8),
+      Path(Leaf(Point(90, -380), 50), 0, 0, 6),
+      Path(Leaf(Point(260, -450), 50), 0, 0, 8),
+      Path(Leaf(Point(410, -340), 50), 0, 0, 6),
+      Path(Leaf(Point(-360, -230), 50), 0, 0, 6),
+      Path(Leaf(Point(340, -220), 50), 0, 0, 6),
     ]
   }
 }
