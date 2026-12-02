@@ -1,9 +1,9 @@
-My extension adds a color and trigonometry system to the draw language and uses it to grow a fractal tree that 
-changes with the seasons. I add a ColorLine shape that takes a hue and a lightness and a Leaf shape drawn as a 
-colored dot, so programs choose colors instead of the app picking one. I also add sin and cos built-ins that take 
-whole degrees and return the value times 1000, so integer-only programs can use real angles. A recursive function 
-grows a tree where each branch splits in two, shrinks by a fixed ratio, gets thinner, and leans a little further 
-to the right at each level, so the tips bend in the wind. The shape slider is the season: small spring buds, 
-green summer leaves, autumn leaves turning from green to red, and a sparse, frosted winter tree with pale icy 
-branches and no leaves. Branches grow level by level from the trunk, then the leaves appear. 
+My extension adds a color and trigonometry system to the draw language and uses it to grow a forest that changes 
+with the seasons. I add a ColorLine shape that takes a hue and a lightness, and a Leaf shape drawn as a colored dot, 
+so programs choose colors instead of the app picking one. I also add sin and cos built-ins that take whole degrees 
+and return the value times 1000, so integer-only programs can use real angles. A recursive function grows fractal 
+trees where each branch splits in two, shrinks by a fixed ratio, gets thinner, and leans a little further to the 
+right at each level, so the tips bend in the wind. The shape slider is the season: spring buds, green summer leaves, 
+autumn leaves that turn red and fall off tip by tip, and a bare, icy winter. Thick ColorLine stripes make a sky that 
+moves from blue day through an orange sunset to a starry night. Seven trees at different depths and sizes make a forest. 
 The existing Line, Point, and Path types are unchanged.
